@@ -9,7 +9,8 @@ version="1.5.0"
 
 rm2_firmware_version_3_7="3.7.0.1930"
 rm2_firmware_version_3_24="3.24"
-rm2_firmware_version_3_27="3.27.1.0"
+rm2_firmware_version_3_25="3.25"
+rm2_firmware_version_3_27="3.27"
 
 # default values for arguments
 remarkable="${REMARKABLE_IP:-10.11.99.1}" # remarkable IP address
@@ -182,18 +183,7 @@ case "$rm_version" in
             fb_file=":mem:"
 
             # Use updated video settings?
-            if is_current_rm_firmware_version_ge $rm2_firmware_version_3_27; then
-                echo "Using the 3.27+ :mem: video settings."
-                bytes_per_pixel=4
-                pixel_format="bgra"
-                video_filters="$video_filters,transpose=1"
-
-                tmp=$height
-                height=$width
-                width=$tmp
-
-                skip_offset=4705256
-            elif is_current_rm_firmware_version_ge $rm2_firmware_version_3_24; then
+            if is_current_rm_firmware_version_ge $rm2_firmware_version_3_24; then
                 echo "Using the 3.24+ :mem: video settings."
                 bytes_per_pixel=4
                 pixel_format="bgra"
@@ -204,6 +194,12 @@ case "$rm_version" in
                 width=$tmp
 
                 skip_offset=2629636
+                # 3.25 and 3.26 use another offset; 3.27+ is back to the 3.24 one
+                if is_current_rm_firmware_version_ge $rm2_firmware_version_3_25 \
+                    && ! is_current_rm_firmware_version_ge $rm2_firmware_version_3_27; then
+                    echo "Using the 3.25/3.26 memory offset."
+                    skip_offset=4828808
+                fi
             # Use the previous video settings.
             elif is_current_rm_firmware_version_ge $rm2_firmware_version_3_7; then
                 echo "Using the older :mem: video settings."
